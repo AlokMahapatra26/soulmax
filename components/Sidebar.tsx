@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Home, Search, Library, PlusSquare, Heart, Globe, Settings } from 'lucide-react';
+import { Home, Search, Library, PlusSquare, Heart, Globe, Settings, Database } from 'lucide-react';
 import { ViewState, Playlist } from '../types';
 
 interface SidebarProps {
@@ -51,7 +51,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               fill="none" />
           </svg>
         </div>
-        <span className="text-white font-bold text-lg tracking-tight">soulmatonair</span>
+        <span className="text-white font-bold text-lg tracking-tight">soulmax</span>
       </div>
 
       {/* Main Nav */}
@@ -59,6 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <NavItem view={ViewState.HOME} icon={Home} label="Home" />
         <NavItem view={ViewState.SEARCH} icon={Search} label="Search" />
         <NavItem view={ViewState.LIBRARY} icon={Library} label="Your Library" />
+        <NavItem view={ViewState.DATA_MANAGEMENT} icon={Database} label="Data & Backup" />
       </nav>
 
       {/* Spacer / Secondary Actions */}
@@ -71,15 +72,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <PlusSquare size={20} className="text-[#b3b3b3]" />
           </div>
           <span className="font-bold text-sm">Create Playlist</span>
-        </button>
-        <button
-          onClick={onLikedSongsClick}
-          className={`flex items-center gap-4 px-4 py-2 transition-colors ${currentView === ViewState.LIKED_SONGS ? 'text-white' : 'text-[#b3b3b3] hover:text-white'}`}
-        >
-          <div className="bg-gradient-to-br from-indigo-700 to-blue-300 p-1 rounded-sm opacity-70">
-            <Heart size={20} className="text-white" fill="white" />
-          </div>
-          <span className="font-bold text-sm">Liked Songs</span>
         </button>
       </div>
 

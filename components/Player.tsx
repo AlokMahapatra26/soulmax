@@ -55,7 +55,7 @@ const formatTime = (seconds: number) => {
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 };
 
-const PlayerComponent: React.FC<PlayerProps> = ({
+export const Player: React.FC<PlayerProps> = ({
     currentTrack, isPlaying, onPlayPause, onNext, onPrev,
     isShuffling, repeatMode, onToggleShuffle, onToggleRepeat,
     onArtistClick, onQualityClick, onDownload,
@@ -272,9 +272,7 @@ const PlayerComponent: React.FC<PlayerProps> = ({
         <>
             <audio
                 ref={audioRef}
-                key={showVisualizer ? 'viz' : 'no-viz'} // Re-mount if visualizer changes to clean context
                 src={currentTrack.streamUrl}
-                crossOrigin={showVisualizer ? "anonymous" : undefined}
                 onTimeUpdate={handleTimeUpdate}
                 onEnded={handleEnded}
                 onWaiting={() => setIsBuffering(true)}
@@ -464,8 +462,8 @@ const PlayerComponent: React.FC<PlayerProps> = ({
                                 </div>
                             </div>
                             <div className="flex flex-col min-w-0">
-                                <span className="font-bold text-sm text-white truncate hover:underline cursor-pointer" onClick={() => onArtistClick(currentTrack.artist.id)}>{currentTrack.title}</span>
-                                <span className="text-xs text-[#b3b3b3] truncate hover:underline cursor-pointer" onClick={() => onArtistClick(currentTrack.artist.id)}>{currentTrack.artist.name}</span>
+                                <span className="font-bold text-sm text-white truncate hover:underline cursor-pointer" onClick={() => onArtistClick(currentTrack.artist)}>{currentTrack.title}</span>
+                                <span className="text-xs text-[#b3b3b3] truncate hover:underline cursor-pointer" onClick={() => onArtistClick(currentTrack.artist)}>{currentTrack.artist.name}</span>
                             </div>
                             <button onClick={toggleLike} className={`hidden md:block transition-transform active:scale-90 ${isLiked ? 'text-green-500' : 'text-[#b3b3b3] hover:text-white'}`}>
                                 <Heart size={18} fill={isLiked ? "currentColor" : "none"} />
@@ -535,7 +533,4 @@ const PlayerComponent: React.FC<PlayerProps> = ({
         </>
     );
 };
-
-// Memoize the Player component to prevent unnecessary re-renders
-export const Player = React.memo(PlayerComponent);
 

@@ -9,6 +9,7 @@ import { SettingsModal, SettingsTab } from './components/SettingsModal';
 import { AddToPlaylistModal } from './components/AddToPlaylistModal';
 import { RightSidebar } from './components/RightSidebar';
 import { DownloadManager } from './components/DownloadManager';
+import { DataManagementView } from './components/DataManagementView';
 import { ViewState, Track, Album, Artist, Playlist, RecentlyPlayedItem, RepeatMode, AudioQuality } from './types';
 import {
     searchAll, getStreamUrl, getCurrentApiUrl,
@@ -962,6 +963,10 @@ const App: React.FC = () => {
                                         </div>
                                     )}
                                 </div>
+                            )}
+
+                            {view === ViewState.DATA_MANAGEMENT && (
+                                <DataManagementView onImportComplete={refreshLibrary} />
                             )}
 
                             {view === ViewState.SEARCH && (
