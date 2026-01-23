@@ -6,10 +6,12 @@ import { TrackList } from './components/TrackList';
 import { ImportModal } from './components/ImportModal';
 import { PlaylistEditModal } from './components/PlaylistEditModal';
 import { SettingsModal, SettingsTab } from './components/SettingsModal';
+import { SettingsView } from './components/SettingsView';
 import { AddToPlaylistModal } from './components/AddToPlaylistModal';
 import { RightSidebar } from './components/RightSidebar';
 import { DownloadManager } from './components/DownloadManager';
 import { DataManagementView } from './components/DataManagementView';
+import { HomeView } from './components/HomeView';
 import { ViewState, Track, Album, Artist, Playlist, RecentlyPlayedItem, RepeatMode, AudioQuality } from './types';
 import {
     searchAll, getStreamUrl, getCurrentApiUrl,
@@ -147,16 +149,18 @@ const App: React.FC = () => {
     const updateConnectionStatus = () => setConnectedInstance(getCurrentApiUrl());
 
     // Keep ref in sync with state for use in callbacks
+    const viewRef = useRef(view);
     useEffect(() => {
         rightSidebarModeRef.current = rightSidebarMode;
-    }, [rightSidebarMode]);
+        viewRef.current = view;
+    }, [rightSidebarMode, view]);
 
     // Memoized progress handler to prevent Player re-renders
     const handleProgressChange = useCallback((progress: number) => {
-        // Only update state if lyrics sidebar is visible (for synced lyrics)
+        // Only update state if lyrics sidebar is visible OR we are on Home view (for synced lyrics)
         // and throttle updates to ~4 times per second to prevent excessive re-renders
         const now = Date.now();
-        if (rightSidebarModeRef.current === 'LYRICS' && now - lastProgressUpdateRef.current > 250) {
+        if ((rightSidebarModeRef.current === 'LYRICS' || viewRef.current === ViewState.HOME) && now - lastProgressUpdateRef.current > 250) {
             lastProgressUpdateRef.current = now;
             setPlaybackProgress(progress);
         }
@@ -266,7 +270,7 @@ const App: React.FC = () => {
         if (updateTitle && currentTrack) {
             document.title = `${currentTrack.title} • ${currentTrack.artist.name}`;
         } else {
-            document.title = "SpoFree - High Fidelity Streaming";
+            document.title = "Soulmax - High Fidelity Streaming";
         }
     }, [currentTrack, updateTitle]);
 
@@ -824,7 +828,7 @@ const App: React.FC = () => {
                     const entity = { title: 'Liked Songs', cover: 'https://misc.scdn.co/liked-songs/liked-songs-640.png', artist: { name: 'You' } };
                     navigateTo({ view: ViewState.LIKED_SONGS, entity, detailTracks: tracks });
                 }}
-                onOpenSettings={() => { setSettingsStartTab('QUALITY'); setShowSettingsModal(true); }}
+                onOpenSettings={() => navigateTo({ view: ViewState.SETTINGS })}
             />
 
             <div className="flex-1 flex flex-col relative rounded-none md:rounded-lg ml-0 md:ml-2 mt-0 md:mt-2 mr-0 md:mr-2 mb-20 md:mb-2 bg-[#121212] overflow-hidden">
@@ -833,12 +837,27 @@ const App: React.FC = () => {
                     <button onClick={() => navigateTo({ view: ViewState.HOME })} className={`flex flex-col items-center ${view === ViewState.HOME ? 'text-white' : 'text-[#b3b3b3]'}`}><Home size={24} /><span className="text-[10px]">Home</span></button>
                     <button onClick={() => navigateTo({ view: ViewState.SEARCH })} className={`flex flex-col items-center ${view === ViewState.SEARCH ? 'text-white' : 'text-[#b3b3b3]'}`}><Search size={24} /><span className="text-[10px]">Search</span></button>
                     <button onClick={() => { refreshLibrary(); navigateTo({ view: ViewState.LIBRARY }); }} className={`flex flex-col items-center ${view === ViewState.LIBRARY ? 'text-white' : 'text-[#b3b3b3]'}`}><Library size={24} /><span className="text-[10px]">Library</span></button>
-                    <button onClick={() => { setSettingsStartTab('QUALITY'); setShowSettingsModal(true); }} className="flex flex-col items-center text-[#b3b3b3] hover:text-white"><Settings size={24} /><span className="text-[10px]">Settings</span></button>
+                    <button onClick={() => navigateTo({ view: ViewState.SETTINGS })} className={`flex flex-col items-center ${view === ViewState.SETTINGS ? 'text-white' : 'text-[#b3b3b3]'}`}><Settings size={24} /><span className="text-[10px]">Settings</span></button>
                 </div>
 
                 {/* Top Bar with Dynamic Background */}
                 <div className={`h-16 w-full flex items-center justify-between px-4 md:px-6 z-20 absolute top-0 transition-colors duration-300 ${isScrolled || view === ViewState.SEARCH ? (highPerformanceMode ? 'bg-[#121212]' : 'bg-[#121212]/95 backdrop-blur-md') : 'bg-transparent'}`}>
                     <div className="flex gap-4 items-center w-full md:w-auto">
+                        {/* Mobile Logo */}
+                        <div className={`md:hidden flex items-center gap-2 ${view === ViewState.SEARCH ? 'hidden' : ''}`}>
+                            <div className="w-8 h-8 flex items-center justify-center">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.873 0-4.873 8 0 8 5.606 0 7.644-8 12.74-8z"
+                                        stroke="#ef4444"
+                                        strokeWidth="2.5"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        fill="none" />
+                                </svg>
+                            </div>
+                            <span className="text-white font-bold text-lg tracking-tight">soulmax</span>
+                        </div>
+
                         <div className="hidden md:flex gap-2">
                             <button onClick={goBack} disabled={historyIndex === 0} className="bg-black/70 rounded-full p-1 disabled:opacity-30"><ChevronLeft size={22} color="white" /></button>
                             <button onClick={goForward} disabled={historyIndex === historyStack.length - 1} className="bg-black/70 rounded-full p-1 disabled:opacity-30"><ChevronRight size={22} color="white" /></button>
@@ -859,34 +878,19 @@ const App: React.FC = () => {
                 <div className="flex flex-1 overflow-hidden">
                     {/* Main Content Area */}
                     {/* key={view} forces a re-mount to trigger animation when switching tabs */}
-                    <div className="flex-1 overflow-y-auto bg-[#121212]" ref={mainContentRef} key={view}>
+                    <div className={`flex-1 bg-[#121212] ${view === ViewState.HOME ? 'overflow-hidden' : 'overflow-y-auto'}`} ref={mainContentRef} key={view}>
                         <div className="h-16"></div>
                         <div className="px-4 md:px-6 pb-40 animate-fade-in">
                             {error && <div className="bg-red-500/20 text-red-100 p-4 rounded mb-6 text-sm">{error}</div>}
 
-                            {view === ViewState.HOME && !isLoading && (
-                                <div>
-                                    <h1 className="text-2xl font-bold mb-4">Recently Played</h1>
-
-                                    {recentlyPlayed.length > 0 ? (
-                                        <div className="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10">
-                                            {recentlyPlayed.map((item, i) => (
-                                                <div key={i}
-                                                    onClick={() => item.type === 'TRACK' ? playTrack(item.data as Track) : handleEntityClick(item.type, item.data)}
-                                                    className="group cursor-pointer transition-transform hover:scale-105">
-                                                    <img src={
-                                                        item.type === 'TRACK' ? (item.data as Track).album.cover :
-                                                            item.type === 'ALBUM' ? (item.data as Album).cover :
-                                                                item.type === 'ARTIST' ? (item.data as Artist).picture :
-                                                                    (item.data as Playlist).image
-                                                    } className={`w-full aspect-square object-cover shadow-md ${item.type === 'ARTIST' && !squareAvatars ? 'rounded-full' : 'rounded'}`} />
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <div className="text-[#b3b3b3] text-sm">Play some songs to see them here</div>
-                                    )}
-                                </div>
+                            {view === ViewState.HOME && (
+                                <HomeView
+                                    currentTrack={currentTrack}
+                                    queue={queue}
+                                    onPlay={(t) => playTrack(t, queue)}
+                                    accentColor={accentColor}
+                                    playbackProgress={playbackProgress}
+                                />
                             )}
 
                             {view === ViewState.LIBRARY && (
@@ -967,6 +971,35 @@ const App: React.FC = () => {
 
                             {view === ViewState.DATA_MANAGEMENT && (
                                 <DataManagementView onImportComplete={refreshLibrary} />
+                            )}
+
+                            {view === ViewState.SETTINGS && (
+                                <SettingsView
+                                    quality={audioQuality}
+                                    setQuality={(q) => { storageService.setQuality(q); setAudioQuality(q); }}
+                                    accentColor={accentColor}
+                                    setAccentColor={setAccentColor}
+                                    showStats={showStats}
+                                    setShowStats={setShowStats}
+                                    compactMode={compactMode}
+                                    setCompactMode={setCompactMode}
+                                    reducedMotion={reducedMotion}
+                                    setReducedMotion={setReducedMotion}
+                                    grayscaleMode={grayscaleMode}
+                                    setGrayscaleMode={setGrayscaleMode}
+                                    squareAvatars={squareAvatars}
+                                    setSquareAvatars={setSquareAvatars}
+                                    sleepTimer={sleepTimer}
+                                    setSleepTimer={setSleepTimer}
+                                    highPerformanceMode={highPerformanceMode}
+                                    setHighPerformanceMode={setHighPerformanceMode}
+                                    disableGlow={disableGlow}
+                                    setDisableGlow={setDisableGlow}
+                                    updateTitle={updateTitle}
+                                    setUpdateTitle={setUpdateTitle}
+                                    showVisualizer={showVisualizer}
+                                    setShowVisualizer={setShowVisualizer}
+                                />
                             )}
 
                             {view === ViewState.SEARCH && (

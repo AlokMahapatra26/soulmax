@@ -455,11 +455,8 @@ export const Player: React.FC<PlayerProps> = ({
                     <div className="fixed bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-0 left-0 right-0 bg-[#181818] border-t border-[#282828] h-20 px-4 flex items-center justify-between z-50 transition-transform duration-300">
                         {/* Track Info */}
                         <div className="flex items-center gap-4 flex-1 min-w-0 md:flex-none md:w-[30%] md:min-w-[180px]">
-                            <div className="relative group cursor-pointer flex-shrink-0" onClick={() => setIsExpanded(true)}>
+                            <div className="relative group flex-shrink-0">
                                 <img src={currentTrack.album.cover} className="w-14 h-14 rounded object-cover shadow-md" />
-                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity rounded">
-                                    <Maximize2 size={20} className="text-white" />
-                                </div>
                             </div>
                             <div className="flex flex-col min-w-0">
                                 <span className="font-bold text-sm text-white truncate hover:underline cursor-pointer" onClick={() => onArtistClick(currentTrack.artist)}>{currentTrack.title}</span>

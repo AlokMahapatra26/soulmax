@@ -37,7 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   );
 
   return (
-    <div className="w-64 bg-black h-full flex flex-col pt-6 gap-2 resize-x hidden md:flex border-r border-[#282828] pb-32">
+    <div className="w-64 bg-black h-full flex flex-col pt-6 gap-2 resize-x hidden md:flex pb-32">
       {/* Logo Area */}
       <div className="px-6 mb-2 flex items-center gap-2">
         {/* Infinity Icon in Red */}
@@ -62,17 +62,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <NavItem view={ViewState.DATA_MANAGEMENT} icon={Database} label="Data & Backup" />
       </nav>
 
-      {/* Spacer / Secondary Actions */}
+      {/* Secondary Actions */}
       <div className="mt-6 px-2 flex flex-col gap-2">
         <button
           onClick={onCreatePlaylist}
-          className="flex items-center gap-4 px-4 py-2 text-[#b3b3b3] hover:text-white transition-colors"
+          className="flex items-center gap-4 px-4 py-2 text-[#b3b3b3] hover:text-white transition-colors w-full text-left"
         >
-          <div className="bg-[#b3b3b3] p-1 rounded-sm bg-opacity-20">
-            <PlusSquare size={20} className="text-[#b3b3b3]" />
-          </div>
+          <PlusSquare size={24} strokeWidth={2} />
           <span className="font-bold text-sm">Create Playlist</span>
         </button>
+        <NavItem view={ViewState.SETTINGS} icon={Settings} label="Settings" />
       </div>
 
       <div className="border-t border-[#282828] mx-6 my-2"></div>
@@ -90,22 +89,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </li>
           ))}
         </ul>
-      </div>
-
-      {/* Bottom Actions */}
-      <div className="px-4 mt-auto flex flex-col gap-2">
-        <button
-          onClick={onOpenSettings}
-          className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-white bg-[#282828] hover:bg-[#3E3E3E] rounded-md transition-colors w-full"
-        >
-          <Settings size={20} />
-          <span>Settings</span>
-        </button>
-
-        <div className="flex items-center justify-center gap-2 text-xs text-[#b3b3b3] pt-2">
-          <Globe size={14} />
-          <span>Hifi API Connected</span>
-        </div>
       </div>
     </div>
   );

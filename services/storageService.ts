@@ -2,13 +2,13 @@
 
 import { Track, Playlist, LocalStorageData, AudioQuality, RecentlyPlayedItem, Album, Artist } from '../types';
 
-const STORAGE_KEY = 'spofreefy_data_v1';
+const STORAGE_KEY = 'soulmax_data_v1';
 
 const getStorage = (): LocalStorageData => {
   const data = localStorage.getItem(STORAGE_KEY);
-  const defaultData: LocalStorageData = { 
-    likedSongs: [], 
-    playlists: [], 
+  const defaultData: LocalStorageData = {
+    likedSongs: [],
+    playlists: [],
     savedAlbums: [],
     followedArtists: [],
     searchHistory: [],
@@ -25,14 +25,14 @@ const getStorage = (): LocalStorageData => {
     disableGlow: false,
     updateTitle: true
   };
-  
+
   if (!data) return defaultData;
-  
+
   try {
-      const parsed = JSON.parse(data);
-      return { ...defaultData, ...parsed }; // Merge to ensure new fields exist
+    const parsed = JSON.parse(data);
+    return { ...defaultData, ...parsed }; // Merge to ensure new fields exist
   } catch (e) {
-      return defaultData;
+    return defaultData;
   }
 };
 
@@ -43,13 +43,13 @@ const setStorage = (data: LocalStorageData) => {
 export const storageService = {
   // --- Settings ---
   getQuality: (): AudioQuality => {
-      return getStorage().audioQuality;
+    return getStorage().audioQuality;
   },
 
   setQuality: (quality: AudioQuality) => {
-      const data = getStorage();
-      data.audioQuality = quality;
-      setStorage(data);
+    const data = getStorage();
+    data.audioQuality = quality;
+    setStorage(data);
   },
 
   getAccentColor: (): string => {
@@ -131,7 +131,7 @@ export const storageService = {
     data.highPerformanceMode = enabled;
     setStorage(data);
   },
-  
+
   getDisableGlow: (): boolean => {
     return getStorage().disableGlow;
   },
@@ -156,11 +156,11 @@ export const storageService = {
   getLikedSongs: (): Track[] => {
     return getStorage().likedSongs;
   },
-  
+
   toggleLikeSong: (track: Track): boolean => {
     const data = getStorage();
     const exists = data.likedSongs.some(t => t.id === track.id);
-    
+
     if (exists) {
       data.likedSongs = data.likedSongs.filter(t => t.id !== track.id);
     } else {
@@ -176,44 +176,44 @@ export const storageService = {
 
   // --- Saved Albums ---
   getSavedAlbums: (): Album[] => {
-      return getStorage().savedAlbums;
+    return getStorage().savedAlbums;
   },
 
   toggleSaveAlbum: (album: Album): boolean => {
-      const data = getStorage();
-      const exists = data.savedAlbums.some(a => a.id === album.id);
-      if (exists) {
-          data.savedAlbums = data.savedAlbums.filter(a => a.id !== album.id);
-      } else {
-          data.savedAlbums = [album, ...data.savedAlbums];
-      }
-      setStorage(data);
-      return !exists;
+    const data = getStorage();
+    const exists = data.savedAlbums.some(a => a.id === album.id);
+    if (exists) {
+      data.savedAlbums = data.savedAlbums.filter(a => a.id !== album.id);
+    } else {
+      data.savedAlbums = [album, ...data.savedAlbums];
+    }
+    setStorage(data);
+    return !exists;
   },
 
   isAlbumSaved: (albumId: string | number): boolean => {
-      return getStorage().savedAlbums.some(a => a.id === albumId);
+    return getStorage().savedAlbums.some(a => a.id === albumId);
   },
 
   // --- Followed Artists ---
   getFollowedArtists: (): Artist[] => {
-      return getStorage().followedArtists;
+    return getStorage().followedArtists;
   },
 
   toggleFollowArtist: (artist: Artist): boolean => {
-      const data = getStorage();
-      const exists = data.followedArtists.some(a => a.id === artist.id);
-      if (exists) {
-          data.followedArtists = data.followedArtists.filter(a => a.id !== artist.id);
-      } else {
-          data.followedArtists = [artist, ...data.followedArtists];
-      }
-      setStorage(data);
-      return !exists;
+    const data = getStorage();
+    const exists = data.followedArtists.some(a => a.id === artist.id);
+    if (exists) {
+      data.followedArtists = data.followedArtists.filter(a => a.id !== artist.id);
+    } else {
+      data.followedArtists = [artist, ...data.followedArtists];
+    }
+    setStorage(data);
+    return !exists;
   },
 
   isArtistFollowed: (artistId: string | number): boolean => {
-      return getStorage().followedArtists.some(a => a.id === artistId);
+    return getStorage().followedArtists.some(a => a.id === artistId);
   },
 
   // --- Playlists ---
@@ -222,19 +222,19 @@ export const storageService = {
   },
 
   savePlaylist: (playlist: Playlist): boolean => {
-      const data = getStorage();
-      const exists = data.playlists.some(p => p.uuid === playlist.uuid);
-      if (exists) {
-          data.playlists = data.playlists.filter(p => p.uuid !== playlist.uuid);
-      } else {
-          data.playlists.push({ ...playlist, isLocal: playlist.isLocal ?? false });
-      }
-      setStorage(data);
-      return !exists;
+    const data = getStorage();
+    const exists = data.playlists.some(p => p.uuid === playlist.uuid);
+    if (exists) {
+      data.playlists = data.playlists.filter(p => p.uuid !== playlist.uuid);
+    } else {
+      data.playlists.push({ ...playlist, isLocal: playlist.isLocal ?? false });
+    }
+    setStorage(data);
+    return !exists;
   },
 
   isPlaylistSaved: (uuid: string): boolean => {
-      return getStorage().playlists.some(p => p.uuid === uuid);
+    return getStorage().playlists.some(p => p.uuid === uuid);
   },
 
   createPlaylist: (title: string): Playlist => {
@@ -265,16 +265,16 @@ export const storageService = {
   },
 
   updatePlaylistTracks: (uuid: string, tracks: Track[]) => {
-      const data = getStorage();
-      const playlist = data.playlists.find(p => p.uuid === uuid);
-      if (playlist) {
-          playlist.tracks = tracks;
-          // Update cover if needed and not custom
-          if (playlist.image.includes('placeholder') && tracks.length > 0) {
-               playlist.image = tracks[0].album.cover;
-          }
-          setStorage(data);
+    const data = getStorage();
+    const playlist = data.playlists.find(p => p.uuid === uuid);
+    if (playlist) {
+      playlist.tracks = tracks;
+      // Update cover if needed and not custom
+      if (playlist.image.includes('placeholder') && tracks.length > 0) {
+        playlist.image = tracks[0].album.cover;
       }
+      setStorage(data);
+    }
   },
 
   renamePlaylist: (uuid: string, newTitle: string) => {
@@ -301,7 +301,7 @@ export const storageService = {
       if (!playlist.tracks.some(t => t.id === track.id)) {
         playlist.tracks.push(track);
         if (playlist.image.includes('placeholder') && track.album.cover) {
-            playlist.image = track.album.cover;
+          playlist.image = track.album.cover;
         }
         setStorage(data);
       }
@@ -322,17 +322,17 @@ export const storageService = {
 
   // --- Recently Played ---
   getRecentlyPlayed: (): RecentlyPlayedItem[] => {
-      return getStorage().recentlyPlayed;
+    return getStorage().recentlyPlayed;
   },
 
   addToRecentlyPlayed: (item: RecentlyPlayedItem) => {
-      const data = getStorage();
-      const filtered = data.recentlyPlayed.filter(i => {
-          const existingId = (i.data as any).id || (i.data as any).uuid;
-          const newId = (item.data as any).id || (item.data as any).uuid;
-          return existingId !== newId;
-      });
-      data.recentlyPlayed = [item, ...filtered].slice(0, 20); // Keep last 20
-      setStorage(data);
+    const data = getStorage();
+    const filtered = data.recentlyPlayed.filter(i => {
+      const existingId = (i.data as any).id || (i.data as any).uuid;
+      const newId = (item.data as any).id || (item.data as any).uuid;
+      return existingId !== newId;
+    });
+    data.recentlyPlayed = [item, ...filtered].slice(0, 20); // Keep last 20
+    setStorage(data);
   }
 };

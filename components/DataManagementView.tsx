@@ -12,7 +12,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({ onImport
 
     const handleExport = () => {
         try {
-            const data = localStorage.getItem('spofreefy_data_v1');
+            const data = localStorage.getItem('soulmax_data_v1');
             if (!data) {
                 setStatusMessage('No data found to export.');
                 setImportStatus('error');
@@ -23,7 +23,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({ onImport
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `soulmatonair-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.download = `soulmax-backup-${new Date().toISOString().split('T')[0]}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -55,7 +55,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({ onImport
                 }
 
                 // Restore to localStorage
-                localStorage.setItem('spofreefy_data_v1', JSON.stringify(parsed));
+                localStorage.setItem('soulmax_data_v1', JSON.stringify(parsed));
 
                 setStatusMessage('Data imported successfully! Reloading...');
                 setImportStatus('success');
@@ -78,7 +78,7 @@ export const DataManagementView: React.FC<DataManagementViewProps> = ({ onImport
 
     const handleClearData = () => {
         if (window.confirm('Are you sure you want to delete ALL data? This includes your liked songs, playlists, and settings. This action cannot be undone.')) {
-            localStorage.removeItem('spofreefy_data_v1');
+            localStorage.removeItem('soulmax_data_v1');
             setStatusMessage('All data cleared. Reloading...');
             setImportStatus('success');
             setTimeout(() => {
