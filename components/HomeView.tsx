@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Track } from '../types';
-import { Music, Mic2, ListMusic, Loader2, Cat } from 'lucide-react';
+
+import { Music, Mic2, ListMusic, Loader2, Cat, Download, Heart } from 'lucide-react';
 import { fetchLyricsWithCache, parseSyncedLyrics, getCurrentLyricIndex, LyricsResult, ParsedLyricLine } from '../services/lyricsService';
+import { storageService } from '../services/storageService';
 
 interface HomeViewProps {
     currentTrack: Track | null;
@@ -9,11 +11,12 @@ interface HomeViewProps {
     onPlay: (track: Track) => void;
     accentColor: string;
     playbackProgress: number;
+    onDownload: () => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
     currentTrack,
-    queue, onPlay, accentColor, playbackProgress
+    queue, onPlay, accentColor, playbackProgress, onDownload
 }) => {
     // Lyrics State
     const [lyrics, setLyrics] = useState<LyricsResult | null>(null);
@@ -21,9 +24,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
     const [isLoadingLyrics, setIsLoadingLyrics] = useState(false);
     const [currentLyricIndex, setCurrentLyricIndex] = useState(-1);
     const [isQueueMinimized, setIsQueueMinimized] = useState(false);
+    const [isLiked, setIsLiked] = useState(false);
     const prevLyricIndexRef = useRef(-1);
     const lyricsContainerRef = useRef<HTMLDivElement>(null);
     const lyricRefs = useRef<(HTMLParagraphElement | null)[]>([]);
+
+    useEffect(() => {
+        if (currentTrack) {
+            setIsLiked(storageService.isLiked(currentTrack.id));
+        }
+    }, [currentTrack?.id]);
 
     // Fetch lyrics
     useEffect(() => {
@@ -114,7 +124,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
         if (parsedLyrics.length > 0) {
             return (
-                <div ref={lyricsContainerRef} className="h-full overflow-y-auto overflow-x-hidden px-4 py-10 no-scrollbar space-y-6 text-center">
+                <div ref={lyricsContainerRef} className="h-full overflow-y-auto overflow-x-hidden px-4 py-20 no-scrollbar space-y-6 text-center">
                     {parsedLyrics.map((line, index) => (
                         <p
                             key={index}
@@ -134,7 +144,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
         if (lyrics.plainLyrics) {
             return (
-                <div className="h-full overflow-y-auto overflow-x-hidden px-4 py-10 no-scrollbar whitespace-pre-wrap break-words text-center text-lg text-white/80 leading-relaxed">
+                <div className="h-full overflow-y-auto overflow-x-hidden px-4 py-20 no-scrollbar whitespace-pre-wrap break-words text-center text-lg text-white/80 leading-relaxed">
                     {lyrics.plainLyrics}
                 </div>
             );
@@ -160,28 +170,44 @@ export const HomeView: React.FC<HomeViewProps> = ({
     const nextTracks = currentTrack ? queue.slice(queue.findIndex(t => t.id === currentTrack.id) + 1) : [];
 
     return (
-        <div className="flex flex-col lg:flex-row h-[calc(100vh-160px)] overflow-hidden">
+        <div className="flex flex-col lg:flex-row h-[calc(100vh-160px)] overflow-hidden relative">
+
             {/* Left Box: Album Art & Queue */}
-            <div className="flex-1 p-6 flex flex-col gap-6 overflow-hidden transition-all duration-300">
+            <div className="flex-shrink-0 lg:flex-1 p-6 flex flex-col gap-6 overflow-hidden transition-all duration-300">
                 {currentTrack ? (
                     <>
                         {/* Album Art Section */}
                         <div className={`flex flex-col gap-4 items-center transition-all duration-300 ${isQueueMinimized ? 'flex-1 justify-center' : 'flex-shrink-0'}`}>
                             <img
                                 src={currentTrack.album.cover}
-                                className={`rounded-lg object-cover transition-all duration-300 ${isQueueMinimized ? 'w-full max-w-md aspect-square' : 'w-48 h-48'}`}
+                                className={`rounded-lg object-cover transition-all duration-300 w-auto max-h-[35vh] aspect-square shadow-2xl ${isQueueMinimized ? 'lg:w-full lg:max-w-md lg:aspect-square' : 'lg:w-48 lg:h-48'}`}
                                 alt={currentTrack.album.title}
                             />
-                            <div className={`flex flex-col gap-1 items-center text-center w-full ${isQueueMinimized ? 'max-w-md' : ''}`}>
-                                <h2 className="text-2xl font-bold truncate max-w-xs mx-auto">{currentTrack.title}</h2>
-                                <p className="text-[#b3b3b3] text-lg truncate max-w-xs mx-auto">{currentTrack.artist.name}</p>
+                            <div className={`flex flex-row items-center justify-center gap-4 w-full ${isQueueMinimized ? 'max-w-md' : ''}`}>
+                                <div className="flex flex-col gap-1 items-center text-center min-w-0">
+                                    <h2 className="text-2xl font-bold truncate max-w-xs mx-auto text-white">{currentTrack.title}</h2>
+                                    <p className="text-[#b3b3b3] text-lg truncate max-w-xs mx-auto">{currentTrack.artist.name}</p>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <button onClick={onDownload} className="p-2 text-[#b3b3b3] hover:text-white transition-colors">
+                                        <Download size={24} />
+                                    </button>
+                                    <button onClick={() => {
+                                        if (currentTrack) {
+                                            storageService.toggleLikeSong(currentTrack);
+                                            setIsLiked(!isLiked);
+                                        }
+                                    }} className={`p-2 transition-colors ${isLiked ? 'text-green-500' : 'text-[#b3b3b3] hover:text-white'}`}>
+                                        <Heart size={24} fill={isLiked ? "currentColor" : "none"} />
+                                    </button>
+                                </div>
                             </div>
 
                             {/* Show Queue Button - visible when minimized */}
                             {isQueueMinimized && (
                                 <button
                                     onClick={() => setIsQueueMinimized(false)}
-                                    className="flex items-center gap-2 px-4 py-2 bg-[#282828] hover:bg-[#3e3e3e] rounded-full text-sm font-medium transition-colors mt-4"
+                                    className="hidden lg:flex items-center gap-2 px-4 py-2 bg-[#282828] hover:bg-[#3e3e3e] rounded-full text-sm font-medium transition-colors mt-4"
                                 >
                                     <ListMusic size={16} /> Show Queue
                                 </button>
@@ -189,7 +215,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         </div>
 
                         {/* Queue Section */}
-                        <div className={`flex flex-col min-h-0 mt-4 transition-all duration-300 ${isQueueMinimized ? 'h-0 opacity-0 overflow-hidden mt-0' : 'flex-1 opacity-100'}`}>
+                        <div className={`hidden lg:flex flex-col min-h-0 mt-4 transition-all duration-300 ${isQueueMinimized ? 'h-0 opacity-0 overflow-hidden mt-0' : 'flex-1 opacity-100'}`}>
                             <div className="flex items-center justify-between mb-3">
                                 <h3 className="text-sm font-bold text-[#b3b3b3] uppercase tracking-wider flex items-center gap-2">
                                     <ListMusic size={16} /> Next Up
@@ -238,7 +264,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
 
             {/* Right Box: Lyrics */}
-            <div className="flex-1 p-6 overflow-hidden relative">
+            <div className="flex-1 p-6 overflow-hidden relative min-h-0">
+                {/* Top fade gradient - mobile only */}
+                <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-[#121212] to-transparent pointer-events-none z-10 md:hidden"></div>
+                {/* Bottom fade gradient - mobile only */}
+                <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#121212] to-transparent pointer-events-none z-10 md:hidden"></div>
                 {/* <div className="absolute top-4 right-4 z-10">
                     <div className="bg-white/10 backdrop-blur-sm p-2 rounded-full">
                         <Mic2 size={20} style={{ color: accentColor }} />

@@ -14,7 +14,7 @@ const getStorage = (): LocalStorageData => {
     searchHistory: [],
     audioQuality: 'LOSSLESS',
     recentlyPlayed: [],
-    accentColor: '#1db954',
+    accentColor: '#ef4444',
     showVisualizer: true,
     showStats: false,
     compactMode: false,

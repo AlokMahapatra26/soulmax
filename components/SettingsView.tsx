@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Check, Wifi, Palette, Sliders, Timer, ListCollapse, EyeOff, Square, Monitor, Gauge, Droplets, Type, Keyboard, Activity, Code, Github, Coffee, ExternalLink } from 'lucide-react';
+import { Check, Wifi, Palette, Sliders, Timer, ListCollapse, EyeOff, Square, Monitor, Gauge, Droplets, Type, Keyboard, Activity, Code, Github, Coffee, ExternalLink, Database, HardDriveDownload, HardDriveUpload } from 'lucide-react';
 import { Button } from './Button';
 import { AudioQuality } from '../types';
 import { ShortcutsModal } from './ShortcutsModal';
@@ -70,7 +70,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
     const tabs = [
         { id: 'QUALITY', label: 'Audio Quality', icon: Wifi },
-        { id: 'APPEARANCE', label: 'Appearance', icon: Palette },
         { id: 'PLAYBACK', label: 'Playback', icon: Timer },
         { id: 'TWEAKS', label: 'Tweaks', icon: Sliders },
         { id: 'DEVELOPER', label: 'Developer', icon: Code },
@@ -339,24 +338,239 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         }
     };
 
+    // Mobile: Render all sections stacked vertically
+    const renderMobileLayout = () => (
+        <div className="flex flex-col gap-6">
+            {/* Audio Quality Section */}
+            <div>
+                <div className="flex items-center gap-3 mb-4">
+                    <Wifi size={20} className="text-[#b3b3b3]" />
+                    <h2 className="font-bold text-lg">Audio Quality</h2>
+                </div>
+                <div className="flex flex-col gap-1">
+                    {qualityOptions.map((opt) => (
+                        <div
+                            key={opt.value}
+                            onClick={() => setQuality(opt.value)}
+                            className={`flex items-center justify-between p-3 rounded-md cursor-pointer transition-colors ${quality === opt.value ? 'bg-white/10 border border-white/10' : 'hover:bg-white/5 border border-transparent'}`}
+                        >
+                            <div className="flex flex-col">
+                                <span className="font-medium text-sm">{opt.label}</span>
+                                <span className="text-xs text-[#b3b3b3]">{opt.desc}</span>
+                            </div>
+                            {quality === opt.value && <Check className="text-green-500" size={18} />}
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            <div className="border-t border-[#282828]" />
+
+            {/* Playback Section */}
+            <div>
+                <div className="flex items-center gap-3 mb-4">
+                    <Timer size={20} className="text-[#b3b3b3]" />
+                    <h2 className="font-bold text-lg">Playback</h2>
+                </div>
+                <div className="flex items-center gap-2 font-bold mb-3">
+                    <Timer size={18} /> <span>Sleep Timer</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                    {[15, 30, 45, 60].map(min => (
+                        <button
+                            key={min}
+                            onClick={() => setSleepTimer(min)}
+                            className={`py-2 rounded font-medium text-sm transition-colors ${sleepTimer === min ? 'bg-white text-black' : 'bg-[#3e3e3e] hover:bg-[#4e4e4e]'}`}
+                        >
+                            {min} min
+                        </button>
+                    ))}
+                    <button
+                        onClick={() => setSleepTimer(null)}
+                        className={`col-span-2 py-2 rounded font-medium text-sm transition-colors ${sleepTimer === null ? 'bg-white text-black' : 'bg-[#3e3e3e] hover:bg-[#4e4e4e]'}`}
+                    >
+                        Off
+                    </button>
+                </div>
+                <div className="mt-4 flex gap-2">
+                    <input type="number" placeholder="Custom (min)" className="bg-[#3e3e3e] rounded px-3 py-2 text-sm text-white focus:outline-none flex-1" value={customTimer} onChange={(e) => setCustomTimer(e.target.value)} />
+                    <Button size="sm" onClick={handleCustomTimer} disabled={!customTimer}>Set</Button>
+                </div>
+                {sleepTimer && <div className="mt-4 text-xs text-green-500 bg-green-500/10 p-2 rounded">Timer active. Player will stop in {sleepTimer} minutes.</div>}
+            </div>
+
+            <div className="border-t border-[#282828]" />
+
+            {/* Tweaks Section */}
+            <div>
+                <div className="flex items-center gap-3 mb-4">
+                    <Sliders size={20} className="text-[#b3b3b3]" />
+                    <h2 className="font-bold text-lg">Tweaks</h2>
+                </div>
+                <button onClick={() => setShowShortcuts(true)} className="flex items-center justify-between p-4 rounded-md cursor-pointer hover:bg-white/5 bg-[#2a2a2a] mb-2 w-full">
+                    <div className="flex items-center gap-3">
+                        <Keyboard size={20} className="text-gray-400" />
+                        <span className="font-bold">Keyboard Shortcuts</span>
+                    </div>
+                    <div className="bg-[#3e3e3e] px-2 py-1 rounded text-xs text-[#b3b3b3]">View All</div>
+                </button>
+                <div className="flex flex-col gap-1">
+                    <ToggleItem label="Stats for Nerds" desc="Display technical info overlay" icon={ListCollapse} active={showStats} onToggle={() => setShowStats(!showStats)} colorClass="text-purple-400" />
+                    <ToggleItem label="Compact Mode" desc="Denser layout for lists" icon={EyeOff} active={compactMode} onToggle={() => setCompactMode(!compactMode)} colorClass="text-orange-400" />
+                    <ToggleItem label="Reduced Motion" desc="Disable animations and transitions" icon={EyeOff} active={reducedMotion} onToggle={() => setReducedMotion(!reducedMotion)} colorClass="text-teal-400" />
+                    <ToggleItem label="High Performance" desc="Disable blur effects (Improves FPS)" icon={Gauge} active={highPerformanceMode} onToggle={() => setHighPerformanceMode(!highPerformanceMode)} colorClass="text-red-400" />
+                    <ToggleItem label="Disable Glow" desc="Turn off the background player glow" icon={Droplets} active={disableGlow} onToggle={() => setDisableGlow(!disableGlow)} colorClass="text-indigo-400" />
+                    <ToggleItem label="Dynamic Title" desc="Update tab title with song info" icon={Type} active={updateTitle} onToggle={() => setUpdateTitle(!updateTitle)} colorClass="text-white" />
+                </div>
+            </div>
+
+            <div className="border-t border-[#282828]" />
+
+            {/* Database & Backup Section - Mobile Only */}
+            <div>
+                <div className="flex items-center gap-3 mb-4">
+                    <Database size={20} className="text-[#b3b3b3]" />
+                    <h2 className="font-bold text-lg">Database & Backup</h2>
+                </div>
+                <div className="text-xs text-[#b3b3b3] mb-3">Export or import your playlists, liked songs, and settings</div>
+                <div className="flex flex-col gap-2">
+                    <button
+                        onClick={() => {
+                            const data = {
+                                likedSongs: JSON.parse(localStorage.getItem('soulmax_liked') || '[]'),
+                                playlists: JSON.parse(localStorage.getItem('soulmax_playlists') || '[]'),
+                                settings: {
+                                    quality: localStorage.getItem('soulmax_quality'),
+                                    accentColor: localStorage.getItem('soulmax_accentColor'),
+                                }
+                            };
+                            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `soulmax_backup_${new Date().toISOString().split('T')[0]}.json`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                        }}
+                        className="flex items-center justify-between p-4 rounded-md bg-[#2a2a2a] hover:bg-[#3a3a3a] transition-colors w-full"
+                    >
+                        <div className="flex items-center gap-3">
+                            <HardDriveDownload size={20} className="text-green-400" />
+                            <div className="flex flex-col text-left">
+                                <span className="font-medium text-sm">Export Data</span>
+                                <span className="text-xs text-[#b3b3b3]">Download your data as a backup file</span>
+                            </div>
+                        </div>
+                    </button>
+                    <label className="flex items-center justify-between p-4 rounded-md bg-[#2a2a2a] hover:bg-[#3a3a3a] transition-colors cursor-pointer w-full">
+                        <div className="flex items-center gap-3">
+                            <HardDriveUpload size={20} className="text-blue-400" />
+                            <div className="flex flex-col text-left">
+                                <span className="font-medium text-sm">Import Data</span>
+                                <span className="text-xs text-[#b3b3b3]">Restore from a backup file</span>
+                            </div>
+                        </div>
+                        <input
+                            type="file"
+                            accept=".json"
+                            className="hidden"
+                            onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                    const reader = new FileReader();
+                                    reader.onload = (event) => {
+                                        try {
+                                            const data = JSON.parse(event.target?.result as string);
+                                            if (data.likedSongs) localStorage.setItem('soulmax_liked', JSON.stringify(data.likedSongs));
+                                            if (data.playlists) localStorage.setItem('soulmax_playlists', JSON.stringify(data.playlists));
+                                            if (data.settings?.quality) localStorage.setItem('soulmax_quality', data.settings.quality);
+                                            if (data.settings?.accentColor) localStorage.setItem('soulmax_accentColor', data.settings.accentColor);
+                                            alert('Data imported successfully! Refresh the page to see changes.');
+                                        } catch (err) {
+                                            alert('Failed to import data. Invalid file format.');
+                                        }
+                                    };
+                                    reader.readAsText(file);
+                                }
+                            }}
+                        />
+                    </label>
+                </div>
+            </div>
+
+            <div className="border-t border-[#282828]" />
+
+            {/* Developer Section */}
+            <div>
+                <div className="flex items-center gap-3 mb-4">
+                    <Code size={20} className="text-[#b3b3b3]" />
+                    <h2 className="font-bold text-lg">Developer</h2>
+                </div>
+                <div className="text-xs text-[#b3b3b3] mb-2">About the developer and project</div>
+                <a href="https://github.com/AlokMahapatra26" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-md bg-[#2a2a2a] hover:bg-[#3a3a3a] transition-colors cursor-pointer mb-2">
+                    <div className="flex items-center gap-3">
+                        <Github size={20} className="text-white" />
+                        <div className="flex flex-col">
+                            <span className="font-medium text-sm">AlokMahapatra26</span>
+                            <span className="text-xs text-[#b3b3b3]">Developer's GitHub Profile</span>
+                        </div>
+                    </div>
+                    <ExternalLink size={16} className="text-[#b3b3b3]" />
+                </a>
+                <a href="https://github.com/AlokMahapatra26/soulmax" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-md bg-[#2a2a2a] hover:bg-[#3a3a3a] transition-colors cursor-pointer mb-4">
+                    <div className="flex items-center gap-3">
+                        <Code size={20} className="text-green-400" />
+                        <div className="flex flex-col">
+                            <span className="font-medium text-sm">Soulmax Project</span>
+                            <span className="text-xs text-[#b3b3b3]">View source code on GitHub</span>
+                        </div>
+                    </div>
+                    <ExternalLink size={16} className="text-[#b3b3b3]" />
+                </a>
+                <div className="p-3 rounded-md bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border border-orange-500/30">
+                    <div className="flex items-center gap-3 mb-2">
+                        <Coffee size={20} className="text-orange-400" />
+                        <span className="font-medium text-sm">Support the Developer</span>
+                    </div>
+                    <p className="text-xs text-[#b3b3b3] mb-3">If you enjoy using Soulmax, consider supporting via UPI!</p>
+                    <div className="bg-black/30 p-2 rounded flex items-center justify-between">
+                        <code className="text-sm text-orange-300">8849561649@upi</code>
+                        <button onClick={() => navigator.clipboard.writeText('8849561649@upi')} className="text-xs bg-orange-500/20 hover:bg-orange-500/30 px-2 py-1 rounded text-orange-300 transition-colors">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Version info */}
+            <div className="text-xs text-[#535353] text-center pt-4 pb-8">
+                Soulmax 1.0 • Made by alokmahapatra
+            </div>
+        </div>
+    );
+
     return (
         <div className="animate-fade-in">
             <h1 className="text-3xl font-bold mb-6">Settings</h1>
 
-            <div className="flex flex-col md:flex-row gap-6">
+            {/* Mobile: Stacked vertical layout */}
+            <div className="md:hidden">
+                {renderMobileLayout()}
+            </div>
+
+            {/* Desktop: Tabbed sidebar layout */}
+            <div className="hidden md:flex flex-row gap-6">
                 {/* Tabs */}
-                <div className="flex md:flex-col gap-2 overflow-x-auto md:overflow-visible pb-2 md:pb-0 md:w-48 flex-shrink-0">
+                <div className="flex flex-col gap-2 w-48 flex-shrink-0">
                     {tabs.map((tab) => (
                         <button
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id as SettingsTab)}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-md transition-colors flex-shrink-0 whitespace-nowrap ${activeTab === tab.id ? 'bg-[#282828] text-white font-bold' : 'text-[#b3b3b3] hover:text-white hover:bg-[#1f1f1f]'}`}
+                            className={`flex items-center gap-3 px-4 py-3 rounded-md transition-colors whitespace-nowrap ${activeTab === tab.id ? 'bg-[#282828] text-white font-bold' : 'text-[#b3b3b3] hover:text-white hover:bg-[#1f1f1f]'}`}
                         >
                             <tab.icon size={20} />
                             <span>{tab.label}</span>
                         </button>
                     ))}
-                    <div className="mt-4 text-xs text-[#535353] px-4 hidden md:block">
+                    <div className="mt-4 text-xs text-[#535353] px-4">
                         Soulmax 1.0
                         <br />
                         Made by alokmahapatra

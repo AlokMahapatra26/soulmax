@@ -54,6 +54,7 @@ const App: React.FC = () => {
     // Navigation State
     const [historyStack, setHistoryStack] = useState<HistoryState[]>([{ view: ViewState.HOME }]);
     const [historyIndex, setHistoryIndex] = useState(0);
+    const [showMobileNav, setShowMobileNav] = useState(true);
 
     // Helpers to get current state from stack
     const currentState = historyStack[historyIndex];
@@ -103,7 +104,7 @@ const App: React.FC = () => {
     const [isSortDropdownOpen, setIsSortDropdownOpen] = useState(false);
 
     // Settings State
-    const [accentColor, setAccentColor] = useState('#1db954');
+    const [accentColor, setAccentColor] = useState('#ef4444');
     const [showVisualizer, setShowVisualizer] = useState(true);
     const [showStats, setShowStats] = useState(false);
     const [audioQuality, setAudioQuality] = useState<AudioQuality>('LOSSLESS');
@@ -831,9 +832,9 @@ const App: React.FC = () => {
                 onOpenSettings={() => navigateTo({ view: ViewState.SETTINGS })}
             />
 
-            <div className="flex-1 flex flex-col relative rounded-none md:rounded-lg ml-0 md:ml-2 mt-0 md:mt-2 mr-0 md:mr-2 mb-20 md:mb-2 bg-[#121212] overflow-hidden">
+            <div className={`flex-1 flex flex-col relative rounded-none md:rounded-lg ml-0 md:ml-2 mt-0 md:mt-2 mr-0 md:mr-2 ${currentTrack ? (showMobileNav ? 'mb-[calc(120px+env(safe-area-inset-bottom))]' : 'mb-[calc(64px+env(safe-area-inset-bottom))]') : (showMobileNav ? 'mb-[calc(56px+env(safe-area-inset-bottom))]' : 'mb-[env(safe-area-inset-bottom)]')} md:mb-24 bg-[#121212] overflow-hidden`}>
                 {/* Mobile Nav */}
-                <div className="md:hidden fixed bottom-0 left-0 right-0 h-[56px] box-content bg-[#121212] border-t border-[#282828] flex justify-around items-center z-50 pb-safe">
+                <div className={`md:hidden fixed bottom-0 left-0 right-0 h-[56px] box-content bg-black flex justify-around items-center z-50 pb-safe transition-transform duration-300 ${showMobileNav ? 'translate-y-0' : 'translate-y-full'}`}>
                     <button onClick={() => navigateTo({ view: ViewState.HOME })} className={`flex flex-col items-center ${view === ViewState.HOME ? 'text-white' : 'text-[#b3b3b3]'}`}><Home size={24} /><span className="text-[10px]">Home</span></button>
                     <button onClick={() => navigateTo({ view: ViewState.SEARCH })} className={`flex flex-col items-center ${view === ViewState.SEARCH ? 'text-white' : 'text-[#b3b3b3]'}`}><Search size={24} /><span className="text-[10px]">Search</span></button>
                     <button onClick={() => { refreshLibrary(); navigateTo({ view: ViewState.LIBRARY }); }} className={`flex flex-col items-center ${view === ViewState.LIBRARY ? 'text-white' : 'text-[#b3b3b3]'}`}><Library size={24} /><span className="text-[10px]">Library</span></button>
@@ -890,6 +891,7 @@ const App: React.FC = () => {
                                     onPlay={(t) => playTrack(t, queue)}
                                     accentColor={accentColor}
                                     playbackProgress={playbackProgress}
+                                    onDownload={handleDownloadTrack}
                                 />
                             )}
 
@@ -1134,7 +1136,7 @@ const App: React.FC = () => {
 
                     {/* Right Sidebar */}
                     {rightSidebarMode && (
-                        <div className="w-[300px] hidden lg:block border-l border-[#282828] flex-none animate-slide-right">
+                        <div className="fixed inset-0 z-[60] lg:static lg:z-auto w-full lg:w-[300px] bg-[#121212] lg:bg-transparent lg:border-l border-[#282828] flex-none animate-slide-right">
                             <RightSidebar
                                 mode={rightSidebarMode}
                                 queue={queue}
@@ -1178,6 +1180,9 @@ const App: React.FC = () => {
                 queue={queue}
                 onPlayTrack={(t) => playTrack(t, queue)}
                 onProgressChange={handleProgressChange}
+                onAddToPlaylist={() => setTrackToAdd(currentTrack)}
+                onToggleNav={() => setShowMobileNav(prev => !prev)}
+                showMobileNav={showMobileNav}
             />
 
             <DownloadManager singleDownload={singleDownloadState} zipDownload={zipDownloadState} />
